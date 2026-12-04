@@ -1,0 +1,70 @@
+name: "REA Release Guard"
+description: "Automated pre-release leak, Electron/native exposure, and AI model pickle-safety audit powered by REA."
+author: "REA Release Guard"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  target:
+    description: "Path to the built artifact (.app, .asar, build directory, executable, or model file)."
+    required: true
+  mode:
+    description: "Audit mode: 'release-exposure' (apps/binaries/JS), 'model-safety' (GGUF/safetensors/PyTorch/pickle), or 'auto'."
+    required: false
+    default: "auto"
+  fail-on:
+    description: "Fail the workflow if an exposed check meets this severity: 'high', 'medium', 'low', or 'none'."
+    required: false
+    default: "high"
+  comment-pr:
+    description: "Post or update a summary comment on pull requests (requires pull-requests: write)."
+    required: false
+    default: "true"
+  sarif-output:
+    description: "Optional file path to write a SARIF v2.1.0 report for GitHub Code Scanning."
+    required: false
+    default: ""
+  rea-version:
+    description: "Version of rea-agents to run via npx (e.g. 'latest' or '7.0.0')."
+    required: false
+    default: "latest"
+  github-token:
+    description: "GitHub token for posting PR comments."
+    required: false
+    default: "${{ github.token }}"
+
+outputs:
+  exposed-count:
+    description: "Number of exposed checks found."
+    value: ${{ steps.run.outputs.exposed-count }}
+  highest-severity:
+    description: "Highest exposed severity ('high', 'medium', 'low', or 'none')."
+    value: ${{ steps.run.outputs.highest-severity }}
+  report-json:
+    description: "Path to the raw REA JSON report."
+    value: ${{ steps.run.outputs.report-json }}
+  report-markdown:
+    description: "Path to the formatted Markdown report."
+    value: ${{ steps.run.outputs.report-markdown }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Node.js 24
+      uses: actions/setup-node@v4
+      with:
+        node-version: "24.22.1"
+
+    - name: Run REA Release Guard
+      id: run
+      shell: bash
+      env:
+        INPUT_TARGET: ${{ inputs.target }}
+        INPUT_MODE: ${{ inputs.mode }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_COMMENT_PR: ${{ inputs.comment-pr }}
+        INPUT_SARIF_OUTPUT: ${{ inputs.sarif-output }}
+        INPUT_REA_VERSION: ${{ inputs.rea-version }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+      run: node "${{ github.action_path }}/src/index.mjs"

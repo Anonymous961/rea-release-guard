@@ -1,0 +1,13 @@
+{
+  "name": "rea-release-guard",
+  "version": "1.0.0",
+  "description": "GitHub Action for automated pre-release security, leak, and AI model safety audits powered by REA (Reverse Engineer Anything).",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "test": "node --test src/index.test.mjs"
+  }
+}
